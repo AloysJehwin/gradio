@@ -151,3 +151,17 @@ class TestNumber:
         assert component.get_config().get("value") is None
         component = gr.Number(3)
         assert component.get_config().get("value") == 3.0
+
+    def test_read_from_flag_negative(self):
+        # sanitize_value_for_csv prepends a quote to strings starting with "-"
+        # so "-0.5678" is stored as "'-0.5678" in log.csv
+        component = gr.Number()
+        assert component.read_from_flag("'-0.5678") == -0.5678
+        assert component.read_from_flag("'-42") == -42
+        assert component.read_from_flag("'-1e3") == -1000.0
+
+    def test_read_from_flag_positive(self):
+        component = gr.Number()
+        assert component.read_from_flag("0.5678") == 0.5678
+        assert component.read_from_flag("42") == 42
+

@@ -175,4 +175,9 @@ class Number(FormComponent):
 
     def read_from_flag(self, payload: str):
         """Numbers are stored as strings in the flagging file, so we need to parse them as json."""
+        # sanitize_value_for_csv prepends a single quote to strings starting with
+        # unsafe CSV prefixes (including "-"), so negative numbers are stored as
+        # e.g. ''-0.5678' in log.csv. Strip the leading quote before parsing.
+        if isinstance(payload, str) and payload.startswith("'"):
+            payload = payload[1:]
         return json.loads(payload)
